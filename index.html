@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صيدليات بي ويل | دليل الفروع</title>
+
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            honey: {
+              50: '#FFFDF5',
+              100: '#FFF7D6',
+              200: '#FFECA3',
+              300: '#FFDD66',
+              400: '#FFC928',
+              500: '#F5B800',
+              600: '#D49A00',
+              700: '#9E7100',
+            },
+            charcoal: '#1F1A0E',
+            heart: '#E63946',
+          },
+          boxShadow: {
+            card: '0 6px 24px -6px rgba(31, 26, 14, 0.08), 0 2px 6px -1px rgba(245, 184, 0, 0.14)',
+            glow: '0 10px 28px -8px rgba(245, 184, 0, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle warm honeycomb SVG pattern background */
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #FFFDF5;
+      color: #1F1A0E;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 201, 40, 0.22) 0%, rgba(255, 247, 214, 0.12) 45%, transparent 72%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23F5B800' fill-opacity='0.09'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0-2.3L54 48.8V17.2L28 2.3 2 17.2v31.6L28 63.7zM0 98V82l28-16 28 16v16h-2V83.2L28 68.3 2 83.2V98H0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle floating bee animation */
+    @keyframes floatBee {
+      0%, 100% {
+        transform: translateY(0px) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(3deg);
+      }
+    }
+
+    .animate-bee {
+      animation: floatBee 3.2s ease-in-out infinite;
+    }
+
+    /* Subtle pulse for the red heart accent */
+    @keyframes gentleBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .animate-heart {
+      display: inline-block;
+      animation: gentleBeat 2.4s ease-in-out infinite;
+    }
+
+    /* Hide scrollbars cleanly on horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth card entrance */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-enter {
+      animation: fadeUp 0.28s ease-out both;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-honey-300 selection:text-charcoal">
+
+  <!-- Main Container (Mobile-First Link-in-Bio / Directory Width) -->
+  <main class="mx-auto w-full max-w-2xl px-4 pt-6 pb-12 sm:px-6">
+
+    <!-- HERO HEADER -->
+    <header class="relative overflow-hidden rounded-3xl border border-honey-300/80 bg-gradient-to-b from-honey-100/95 via-white to-white p-6 text-center shadow-card sm:p-8">
+      <!-- Decorative top honey bar -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-2 bg-gradient-to-l from-honey-500 via-honey-400 to-honey-500"></div>
+
+      <!-- Subtle decorative heart corners -->
+      <span aria-hidden="true" class="pointer-events-none absolute top-4 left-5 text-lg opacity-80 animate-heart">❤️</span>
+      <span aria-hidden="true" class="pointer-events-none absolute top-4 right-5 text-lg opacity-80">🍯</span>
+
+      <!-- Floating Bee Brand Badge -->
+      <div class="animate-bee mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-honey-300 to-honey-500 shadow-glow">
+        <span class="text-4xl leading-none" role="img" aria-label="نحلة">🐝</span>
+      </div>
+
+      <!-- Brand Title -->
+      <h1 class="text-2xl font-black tracking-tight text-charcoal sm:text-3xl">
+        صيدليات بي ويل
+        <span class="inline-block text-xl sm:text-2xl" aria-hidden="true">💛</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="mt-1.5 text-sm font-bold text-charcoal/80 sm:text-base">
+        فروعنا في خدمتك • التوصيل متاح 24 ساعة <span aria-hidden="true">🛵</span>
+      </p>
+
+      <!-- Highlight Pills / Badges -->
+      <div class="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap">
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-honey-400/70 bg-honey-100/90 px-3.5 py-1.5 text-xs font-bold text-charcoal shadow-sm sm:text-sm">
+          <span aria-hidden="true">🎁</span>
+          <span>كل جنيه = نقطة | 1000 نقطة = 100 جنيه مجاناً</span>
+        </div>
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-heart/25 bg-red-50/90 px-3.5 py-1.5 text-xs font-bold text-heart shadow-sm sm:text-sm">
+          <span aria-hidden="true">🔥</span>
+          <span>عروض شهرية مستمرة طوال السنة</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOP QUICK ACTION BUTTONS -->
+    <section aria-label="التواصل السريع" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <!-- Call Center -->
+      <a
+        href="tel:15124"
+        class="flex items-center justify-center gap-2 rounded-2xl border border-charcoal bg-charcoal px-4 py-3.5 text-sm font-extrabold text-honey-300 shadow-card transition hover:bg-neutral-800 active:scale-[0.98]"
+      >
+        <span class="text-base" aria-hidden="true">☎️</span>
+        <span>اتصل بالكول سنتر: <span dir="ltr" class="inline-block">15124</span></span>
+      </a>
+
+      <!-- WhatsApp -->
+      <a
+        href="https://wa.me/201556265124"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-center gap-2 rounded-2xl border border-emerald-600/20 bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-card transition hover:bg-emerald-700 active:scale-[0.98]"
+      >
+        <span class="text-base" aria-hidden="true">💬</span>
+        <span>اطلب عبر واتساب</span>
+      </a>
+
+      <!-- Facebook Offers -->
+      <a
+        href="https://www.facebook.com/share/1Fkm7VSBLc/?mibextid=wwXIfr"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-center gap-2 rounded-2xl border border-honey-500/40 bg-gradient-to-l from-honey-400 to-honey-500 px-4 py-3.5 text-sm font-extrabold text-charcoal shadow-glow transition hover:brightness-105 active:scale-[0.98]"
+      >
+        <span class="text-base" aria-hidden="true">📘</span>
+        <span>تابع العروض على فيسبوك</span>
+      </a>
+    </section>
+
+    <!-- INTERACTIVE SEARCH & REGION FILTER BAR -->
+    <section aria-label="البحث والتصفية" class="sticky top-2 z-20 mt-5 rounded-2xl border border-honey-300/80 bg-white/95 p-3 shadow-card backdrop-blur-md">
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-honey-700">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="ابحث باسم الفرع أو المنطقة أو الشارع..."
+          aria-label="ابحث باسم الفرع أو المنطقة أو الشارع"
+          class="w-full rounded-xl border border-honey-300 bg-honey-50 py-2.5 pr-11 pl-10 text-sm font-semibold text-charcoal placeholder:text-charcoal/45 focus:border-honey-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-honey-400/50"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="مسح البحث"
+          class="absolute inset-y-0 left-2.5 hidden items-center justify-center rounded-lg px-2 text-charcoal/50 transition hover:text-charcoal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Region Filter Pills -->
+      <div id="filterPills" class="no-scrollbar mt-2.5 flex items-center gap-2 overflow-x-auto pb-0.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Results Counter -->
+    <div class="mt-4 flex items-center justify-between px-1 text-xs font-bold text-charcoal/70 sm:text-sm">
+      <span id="resultsCount">عرض 9 من أصل 9 فروع 🐝</span>
+      <span class="inline-flex items-center gap-1 text-heart">
+        <span aria-hidden="true">❤️</span> اختر أقرب فرع ليك
+      </span>
+    </div>
+
+    <!-- BRANCH CARDS LIST -->
+    <section id="branchesContainer" aria-label="قائمة الفروع" class="mt-3 space-y-3.5">
+      <!-- Populated dynamically by JavaScript -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="mt-4 hidden rounded-3xl border border-dashed border-honey-400 bg-white/90 p-8 text-center shadow-sm">
+      <div class="text-4xl">🐝</div>
+      <h2 class="mt-2 text-base font-extrabold text-charcoal">مفيش فرع مطابق للبحث ده</h2>
+      <p class="mt-1 text-sm font-semibold text-charcoal/65">جرّب تكتب اسم منطقة تانية أو اضغط على "الكل (9)"</p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="mt-4 rounded-xl bg-honey-400 px-5 py-2.5 text-sm font-extrabold text-charcoal shadow-sm transition hover:bg-honey-500 active:scale-[0.98]"
+      >
+        عرض كل الفروع
+      </button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-8 rounded-3xl border border-honey-300/70 bg-gradient-to-b from-honey-100/80 to-white px-5 py-6 text-center shadow-sm">
+      <p class="text-base font-black text-charcoal sm:text-lg">
+        دمت بصحة وسعادة • صيدليات بي ويل 🐝🍯❤️
+      </p>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-bold text-charcoal/80 sm:text-sm">
+        <a href="tel:15124" class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-honey-300 transition hover:bg-honey-50">
+          <span aria-hidden="true">☎️</span> الكول سنتر: <span dir="ltr">15124</span>
+        </a>
+        <a href="https://wa.me/201556265124" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-honey-300 transition hover:bg-honey-50">
+          <span aria-hidden="true">💬</span> واتساب: <span dir="ltr">01556265124</span>
+        </a>
+      </div>
+      <p class="mt-3 text-[11px] font-semibold text-charcoal/55">
+        التوصيل متاح 24 ساعة في خدمتكم 🛵💛
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-2xl border border-honey-400 bg-charcoal px-5 py-3 text-sm font-extrabold text-honey-200 opacity-0 shadow-xl transition-all duration-300"
+  >
+    تم نسخ العنوان ✅
+  </div>
+
+  <script>
+    // Exact branch data (NO changes or omissions)
+    const BRANCHES = [
+      {
+        id: 1,
+        name: "فرع عباس العقاد (مدينة نصر)",
+        region: "مدينة نصر",
+        address: "٢ امتداد شارع احمد قاسم ناصية عباس العقاد بجوار مستشفى التوفيقية - مدينة نصر.",
+        phone: "01508851242",
+        maps: "https://maps.app.goo.gl/Cmv66xmvN1jRLNbw9"
+      },
+      {
+        id: 2,
+        name: "فرع الطاقة (مدينة نصر)",
+        region: "مدينة نصر",
+        address: "عمارة ٦ نادي القضاة - شارع الطاقة - مدينة نصر.",
+        phone: "01508895124",
+        maps: "https://maps.app.goo.gl/dChU7yobStaurxgn8"
+      },
+      {
+        id: 3,
+        name: "فرع شبرا الخيمة",
+        region: "مصر الجديدة / المقطم / شبرا",
+        address: "٥ ش نادي المؤسسة - سور نادي المؤسسة العمالية - أمام محطة مترو شبرا الخيمة.",
+        phone: "01508092027",
+        maps: "https://maps.app.goo.gl/eRcJLPcQRWGhbaSTA"
+      },
+      {
+        id: 4,
+        name: "فرع بلاجيو (التجمع)",
+        region: "القاهرة الجديدة ومدينتي",
+        address: "القاهرة الجديدة - التجمع الأول، محل رقم (٧) الشركة الوطنية بمجمع خدمات وطنية - محور التحرير - [محطة وطنية الرحاب].",
+        phone: "01508955124",
+        maps: "https://maps.app.goo.gl/xkNjyhPyk8NxoVbTA"
+      },
+      {
+        id: 5,
+        name: "فرع فيصل أريزونا",
+        region: "الجيزة وفيصل",
+        address: "363 ش الملك فيصل الرئيسي ناصية حسين الترساوي - الطالبية - محطة حسن محمد - أمام مبنى هيئة الأبنية التعليمية - محافظة الجيزة.",
+        phone: "01554905124",
+        maps: "https://maps.app.goo.gl/JTwZy4imrvA6b2idA"
+      },
+      {
+        id: 6,
+        name: "فرع مصر الجديدة",
+        region: "مصر الجديدة / المقطم / شبرا",
+        address: "33 شارع المقريزي - منشية البكري - مصر الجديدة",
+        phone: "01508755124",
+        maps: "https://maps.app.goo.gl/Wfjmwzpycek31BRx9"
+      },
+      {
+        id: 7,
+        name: "فرع ميدان الجيزة",
+        region: "الجيزة وفيصل",
+        address: "75 شارع ربيع الجيزي – الجيزة",
+        phone: "01120403252",
+        maps: "https://maps.app.goo.gl/4Wm88EUCUY6ejX8n9"
+      },
+      {
+        id: 8,
+        name: "فرع مدينتي",
+        region: "القاهرة الجديدة ومدينتي",
+        address: "مدينتي - كرافت زون - بلوك 4 - G60 - صيدلية بي ويل",
+        phone: "01279444499",
+        maps: "https://goo.gl/maps/xJkSZSJEjiSkLoi97"
+      },
+      {
+        id: 9,
+        name: "فرع المقطم",
+        region: "مصر الجديدة / المقطم / شبرا",
+        address: "13 شارع 9 - الهضبة الوسطى أعلى كافيه السكرية",
+        phone: "01509945124",
+        maps: "https://maps.google.com/?q=30.014414,31.283518"
+      }
+    ];
+
+    const REGIONS = [
+      { key: "الكل", label: "الكل (9)" },
+      { key: "مدينة نصر", label: "مدينة نصر" },
+      { key: "الجيزة وفيصل", label: "الجيزة وفيصل" },
+      { key: "القاهرة الجديدة ومدينتي", label: "القاهرة الجديدة ومدينتي" },
+      { key: "مصر الجديدة / المقطم / شبرا", label: "مصر الجديدة / المقطم / شبرا" }
+    ];
+
+    let activeRegion = "الكل";
+    let searchQuery = "";
+    let toastTimer = null;
+
+    const filterPillsEl = document.getElementById("filterPills");
+    const branchesContainerEl = document.getElementById("branchesContainer");
+    const searchInputEl = document.getElementById("searchInput");
+    const clearSearchBtnEl = document.getElementById("clearSearchBtn");
+    const resultsCountEl = document.getElementById("resultsCount");
+    const emptyStateEl = document.getElementById("emptyState");
+    const resetFiltersBtnEl = document.getElementById("resetFiltersBtn");
+    const toastEl = document.getElementById("toast");
+
+    // Normalize Arabic text slightly for friendlier search matching
+    function normalizeArabic(text) {
+      return text
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "")
+        .trim();
+    }
+
+    // Show toast message
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("opacity-0", "translate-y-4");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-4");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    // Reliable copy to clipboard with iFrame-safe fallback
+    function copyAddress(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ العنوان ✅");
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast("تم نسخ العنوان ✅"))
+            .catch(() => showToast("تعذّر النسخ، حاول يدوياً"));
+        } else {
+          showToast("تعذّر النسخ، حاول يدوياً");
+        }
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Render region filter pills
+    function renderFilterPills() {
+      filterPillsEl.innerHTML = "";
+      REGIONS.forEach((region) => {
+        const isActive = activeRegion === region.key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = region.label;
+        btn.className = isActive
+          ? "shrink-0 rounded-full border border-honey-500 bg-honey-400 px-3.5 py-1.5 text-xs font-extrabold text-charcoal shadow-sm transition sm:text-sm"
+          : "shrink-0 rounded-full border border-honey-300 bg-honey-50 px-3.5 py-1.5 text-xs font-bold text-charcoal/80 transition hover:border-honey-400 hover:bg-honey-100 sm:text-sm";
+        btn.addEventListener("click", () => {
+          activeRegion = region.key;
+          renderFilterPills();
+          renderBranches();
+        });
+        filterPillsEl.appendChild(btn);
+      });
+    }
+
+    // Render filtered branch cards
+    function renderBranches() {
+      const normQuery = normalizeArabic(searchQuery);
+
+      const filtered = BRANCHES.filter((branch) => {
+        const matchesRegion = activeRegion === "الكل" || branch.region === activeRegion;
+        if (!matchesRegion) return false;
+        if (!normQuery) return true;
+
+        const haystack = normalizeArabic(
+          `${branch.name} ${branch.region} ${branch.address} ${branch.phone}`
+        );
+        return haystack.includes(normQuery);
+      });
+
+      resultsCountEl.textContent =
+        filtered.length === BRANCHES.length
+          ? `عرض ${filtered.length} من أصل ${BRANCHES.length} فروع 🐝`
+          : `نتائج البحث: ${filtered.length} من أصل ${BRANCHES.length} فروع`;
+
+      if (filtered.length === 0) {
+        branchesContainerEl.innerHTML = "";
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+      branchesContainerEl.innerHTML = "";
+
+      filtered.forEach((branch, idx) => {
+        const card = document.createElement("article");
+        card.className =
+          "card-enter rounded-3xl border border-honey-300/80 bg-white p-4 shadow-card transition hover:border-honey-500 sm:p-5";
+        card.style.animationDelay = `${Math.min(idx * 40, 240)}ms`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <!-- Branch Number Badge in Honey Gold -->
+            <div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border border-honey-500/50 bg-gradient-to-br from-honey-300 to-honey-500 text-charcoal shadow-sm">
+              <span class="text-[11px] leading-none" aria-hidden="true">🐝</span>
+              <span class="mt-0.5 text-sm font-black leading-none">${branch.id}</span>
+            </div>
+
+            <!-- Branch Header -->
+            <div class="min-w-0 flex-1">
+              <h2 class="text-base font-black leading-snug text-charcoal sm:text-lg">
+                ${branch.name}
+              </h2>
+              <span class="mt-1 inline-block rounded-full bg-honey-100 px-2.5 py-0.5 text-[11px] font-bold text-honey-700">
+                ${branch.region}
+              </span>
+            </div>
+          </div>
+
+          <!-- Address Box + Copy Button -->
+          <div class="mt-3.5 rounded-2xl border border-honey-200/90 bg-honey-50/70 p-3">
+            <p class="text-sm font-semibold leading-relaxed text-charcoal/90">
+              ${branch.address}
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-honey-200/80 pt-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-charcoal sm:text-sm">
+                <span aria-hidden="true">📱</span>
+                <span dir="ltr" class="tracking-wide">${branch.phone}</span>
+              </span>
+              <button
+                type="button"
+                data-copy="${branch.id}"
+                class="inline-flex items-center gap-1 rounded-xl border border-honey-400/70 bg-white px-3 py-1.5 text-xs font-extrabold text-charcoal shadow-sm transition hover:bg-honey-100 active:scale-[0.97]"
+              >
+                <span aria-hidden="true">📋</span>
+                <span>نسخ العنوان</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="mt-3 grid grid-cols-2 gap-2.5">
+            <a
+              href="${branch.maps}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-1.5 rounded-2xl border border-honey-500/40 bg-gradient-to-l from-honey-400 to-honey-500 px-3 py-3 text-sm font-extrabold text-charcoal shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            >
+              <span aria-hidden="true">📍</span>
+              <span>افتح اللوكيشن</span>
+            </a>
+            <a
+              href="tel:${branch.phone}"
+              class="flex items-center justify-center gap-1.5 rounded-2xl border border-charcoal bg-charcoal px-3 py-3 text-sm font-extrabold text-honey-300 shadow-sm transition hover:bg-neutral-800 active:scale-[0.98]"
+            >
+              <span aria-hidden="true">📞</span>
+              <span>اتصال</span>
+            </a>
+          </div>
+        `;
+
+        const copyBtn = card.querySelector(`[data-copy="${branch.id}"]`);
+        copyBtn.addEventListener("click", () => copyAddress(branch.address));
+
+        branchesContainerEl.appendChild(card);
+      });
+    }
+
+    // Event listeners
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtnEl.classList.toggle("hidden", searchQuery.length === 0);
+      clearSearchBtnEl.classList.toggle("flex", searchQuery.length > 0);
+      renderBranches();
+    });
+
+    clearSearchBtnEl.addEventListener("click", () => {
+      searchQuery = "";
+      searchInputEl.value = "";
+      clearSearchBtnEl.classList.add("hidden");
+      clearSearchBtnEl.classList.remove("flex");
+      searchInputEl.focus();
+      renderBranches();
+    });
+
+    resetFiltersBtnEl.addEventListener("click", () => {
+      activeRegion = "الكل";
+      searchQuery = "";
+      searchInputEl.value = "";
+      clearSearchBtnEl.classList.add("hidden");
+      clearSearchBtnEl.classList.remove("flex");
+      renderFilterPills();
+      renderBranches();
+    });
+
+    // Initial render
+    renderFilterPills();
+    renderBranches();
+  </script>
+</body>
+</html>
