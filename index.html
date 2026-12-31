@@ -1376,5 +1376,545 @@ const CALL_CENTER_WA = "201556265124";
     renderBranches();
     requestAnimationFrame(animateFX);
   </script>
+  <!-- ====== بداية إضافات الكريسماس ورأس السنة ====== -->
+<style id="bw-xmas-style">
+  /* 1) سلسلة أنوار الكريسماس أعلى كارت الهيرو */
+  .bw-garland-wrap {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    margin-bottom: -10px;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bw-garland-svg {
+    width: 100%;
+    height: 30px;
+    display: block;
+  }
+  .bw-bulb {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bwBulbGlow 1.9s ease-in-out infinite alternate;
+  }
+  .bw-bulb:nth-child(2n) { animation-delay: 0.45s; }
+  .bw-bulb:nth-child(3n) { animation-delay: 0.9s; }
+  .bw-bulb:nth-child(4n) { animation-delay: 1.35s; }
+
+  @keyframes bwBulbGlow {
+    0% { opacity: 0.52; filter: brightness(0.9); transform: scale(0.94); }
+    100% { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 6px currentColor); transform: scale(1.1); }
+  }
+
+  /* 2) ترويقة الهيرو بإطار ذهبي وأخضر ناعم */
+  .bw-xmas-header {
+    position: relative !important;
+    isolation: isolate;
+    box-shadow:
+      0 12px 34px -10px rgba(20, 83, 45, 0.22),
+      0 0 0 1px rgba(245, 184, 0, 0.45),
+      inset 0 0 28px rgba(255, 224, 102, 0.14) !important;
+  }
+  .bw-xmas-header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 12% 100%, rgba(22, 101, 52, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 88% 100%, rgba(22, 101, 52, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 50% 0%, rgba(230, 57, 70, 0.08) 0%, transparent 50%);
+  }
+
+  /* 3) شجر الكريسماس داخل الهيرو */
+  .bw-header-tree {
+    position: absolute;
+    bottom: -4px;
+    width: 72px;
+    z-index: 1;
+    cursor: pointer;
+    opacity: 0.9;
+    filter: drop-shadow(0 6px 12px rgba(15, 61, 36, 0.22));
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+    transform-origin: bottom center;
+  }
+  .bw-header-tree.left { left: 4px; }
+  .bw-header-tree.right { right: 4px; transform: scaleX(-1); }
+  .bw-header-tree.left:hover { transform: scale(1.06) rotate(-2deg); }
+  .bw-header-tree.right:hover { transform: scaleX(-1) scale(1.06) rotate(-2deg); }
+
+  @media (min-width: 640px) {
+    .bw-header-tree { width: 108px; bottom: -6px; opacity: 0.98; }
+    .bw-header-tree.left { left: 10px; }
+    .bw-header-tree.right { right: 10px; }
+  }
+  @media (max-width: 480px) {
+    .bw-header-tree { width: 60px; opacity: 0.65; }
+  }
+
+  /* 4) شجرتين كبار على الجنبين (تظهر على الكمبيوتر فقط بدون ما تغطي المحتوى) */
+  .bw-side-tree {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    width: 170px;
+    z-index: 12;
+    cursor: pointer;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 12px 24px rgba(15, 61, 36, 0.28));
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bw-side-tree.left { left: max(10px, calc(50% - 524px)); }
+  .bw-side-tree.right { right: max(10px, calc(50% - 524px)); transform: scaleX(-1); }
+  .bw-side-tree.left:hover { transform: scale(1.05); }
+  .bw-side-tree.right:hover { transform: scaleX(-1) scale(1.05); }
+
+  @media (min-width: 1080px) {
+    .bw-side-tree { display: block; }
+  }
+
+  /* 5) حركة الارتداد عند لمس أي شجرة */
+  .bw-tree-bounce {
+    animation: bwTreeBounce 0.55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bw-header-tree.right.bw-tree-bounce,
+  .bw-side-tree.right.bw-tree-bounce {
+    animation: bwTreeBounceFlip 0.55s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes bwTreeBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.12, 0.94); }
+    65% { transform: scale(0.96, 1.06); }
+    100% { transform: scale(1); }
+  }
+  @keyframes bwTreeBounceFlip {
+    0% { transform: scaleX(-1) scale(1); }
+    35% { transform: scaleX(-1) scale(1.12, 0.94); }
+    65% { transform: scaleX(-1) scale(0.96, 1.06); }
+    100% { transform: scaleX(-1) scale(1); }
+  }
+
+  /* 6) تلألؤ الزينة والنجوم جوه الشجر */
+  .bw-star-top {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bwStarPulse 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes bwStarPulse {
+    0% { transform: scale(0.93) rotate(-4deg); filter: drop-shadow(0 0 4px rgba(255, 201, 40, 0.7)); }
+    100% { transform: scale(1.08) rotate(4deg); filter: drop-shadow(0 0 11px rgba(255, 215, 0, 1)); }
+  }
+  .bw-orn { animation: bwOrnTwinkle 2.4s ease-in-out infinite alternate; }
+  .bw-orn.d1 { animation-delay: 0.3s; }
+  .bw-orn.d2 { animation-delay: 0.8s; }
+  .bw-orn.d3 { animation-delay: 1.3s; }
+  @keyframes bwOrnTwinkle {
+    0% { opacity: 0.65; }
+    100% { opacity: 1; filter: drop-shadow(0 0 5px rgba(255, 240, 150, 0.95)); }
+  }
+
+  /* 7) طرطور سانتا لطيف على زاوية اللوجو */
+  .bw-hat-wrap {
+    position: relative;
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .bw-santa-hat {
+    position: absolute;
+    top: -18px;
+    right: -14px;
+    width: 44px;
+    height: auto;
+    transform: rotate(22deg);
+    pointer-events: none;
+    z-index: 10;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+  }
+
+  /* 8) غابة صغيرة احتفالية فوق الفوتر */
+  .bw-forest-strip {
+    margin: 26px auto 14px;
+    padding: 18px 16px 12px;
+    max-width: 100%;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(20, 83, 45, 0.06) 0%, rgba(255, 247, 214, 0.65) 55%, rgba(255, 255, 255, 0.96) 100%);
+    border: 1px solid rgba(22, 101, 52, 0.16);
+    box-shadow: 0 10px 26px -14px rgba(20, 83, 45, 0.28);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .bw-forest-trees {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .bw-forest-trees .bw-xmas-tree {
+    cursor: pointer;
+    filter: drop-shadow(0 6px 10px rgba(15, 61, 36, 0.2));
+  }
+  .bw-forest-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-radius: 9999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #14532D;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(245, 184, 0, 0.45);
+    box-shadow: 0 4px 12px -4px rgba(20, 83, 45, 0.16);
+  }
+
+  /* 9) لمسة كريسماس شيك على كروت الفروع عند التمرير */
+  article.reveal-card {
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+  }
+  article.reveal-card:hover {
+    border-color: #166534 !important;
+    box-shadow: 0 14px 30px -12px rgba(20, 83, 45, 0.25), 0 0 0 1px rgba(245, 184, 0, 0.45) !important;
+  }
+
+  /* 10) ثلج وبريق دهبي هادي على الصفحة */
+  #bw-snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 25;
+  }
+  .bw-flake {
+    position: absolute;
+    top: -18px;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(245, 184, 0, 0.55);
+    user-select: none;
+    animation: bwSnowFall linear infinite;
+  }
+  @keyframes bwSnowFall {
+    0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.9; }
+    88% { opacity: 0.85; }
+    100% { transform: translateY(108vh) translateX(28px) rotate(360deg); opacity: 0; }
+  }
+
+  /* 11) تطاير النجوم والقلوب عند لمس الشجر */
+  .bw-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 18px;
+    animation: bwBurstOut 0.85s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  @keyframes bwBurstOut {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(24deg); }
+  }
+
+  /* احترام إعدادات تقليل الحركة */
+  @media (prefers-reduced-motion: reduce) {
+    .bw-bulb, .bw-star-top, .bw-orn, .bw-flake { animation: none !important; }
+    #bw-snow-layer { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  if (window.__bwXmasLoaded) return;
+  window.__bwXmasLoaded = true;
+
+  function buildTreeSVG(id, withGifts) {
+    const gifts = withGifts ? `
+      <g>
+        <rect x="38" y="186" width="28" height="25" rx="3" fill="#FFC928" stroke="#D49A00" stroke-width="1"/>
+        <rect x="49.5" y="186" width="5" height="25" fill="#E63946"/>
+        <rect x="38" y="196" width="28" height="5" fill="#E63946"/>
+        <path d="M52 186 C45 178, 41 182, 47 186 M52 186 C59 178, 63 182, 57 186" fill="none" stroke="#E63946" stroke-width="2.4" stroke-linecap="round"/>
+
+        <rect x="114" y="183" width="30" height="28" rx="3" fill="#E63946" stroke="#B91C1C" stroke-width="1"/>
+        <rect x="126.5" y="183" width="5" height="28" fill="#FFC928"/>
+        <rect x="114" y="194" width="30" height="5" fill="#FFC928"/>
+        <path d="M129 183 C121 175, 117 179, 124 183 M129 183 C137 175, 141 179, 134 183" fill="none" stroke="#FFC928" stroke-width="2.4" stroke-linecap="round"/>
+
+        <rect x="65" y="197" width="21" height="16" rx="2.5" fill="#10B981" stroke="#047857" stroke-width="1"/>
+        <rect x="73.5" y="197" width="4" height="16" fill="#FFFFFF"/>
+        <rect x="65" y="203" width="21" height="4" fill="#FFFFFF"/>
+      </g>` : "";
+
+    return `
+      <svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg" aria-label="شجرة كريسماس">
+        <defs>
+          <linearGradient id="bwP1-${id}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#229954"/>
+            <stop offset="55%" stop-color="#166534"/>
+            <stop offset="100%" stop-color="#0F3D24"/>
+          </linearGradient>
+          <linearGradient id="bwP2-${id}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#28A95F"/>
+            <stop offset="60%" stop-color="#166534"/>
+            <stop offset="100%" stop-color="#114829"/>
+          </linearGradient>
+          <linearGradient id="bwStar-${id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFF3B0"/>
+            <stop offset="55%" stop-color="#FFC928"/>
+            <stop offset="100%" stop-color="#D49A00"/>
+          </linearGradient>
+          <linearGradient id="bwSnow-${id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#E2F1FA"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Snow ground -->
+        <ellipse cx="90" cy="213" rx="74" ry="12" fill="url(#bwSnow-${id})"/>
+        <ellipse cx="90" cy="216" rx="68" ry="6" fill="#CBD5E1" opacity="0.28"/>
+
+        <!-- Trunk -->
+        <rect x="78" y="178" width="24" height="33" rx="4" fill="#6B3E26"/>
+        <rect x="90" y="178" width="12" height="33" rx="3" fill="#4E2C1A" opacity="0.45"/>
+
+        <!-- Bottom Tier -->
+        <path d="M90 116 C112 138, 140 163, 160 175 Q148 183 134 179 Q120 187 105 183 Q90 189 75 183 Q60 187 46 179 Q32 183 20 175 C40 163, 68 138, 90 116 Z" fill="url(#bwP1-${id})"/>
+        <path d="M22 175 Q34 182 47 177 Q59 184 74 179 Q90 186 106 179 Q121 184 133 177 Q146 182 158 175 Q146 177 135 173 Q120 179 104 175 Q90 181 76 175 Q60 179 45 173 Q34 177 22 175 Z" fill="#FFFFFF" opacity="0.88"/>
+
+        <!-- Middle Tier -->
+        <path d="M90 72 C109 93, 131 116, 146 128 Q134 135 120 131 Q106 138 90 133 Q74 138 60 131 Q46 135 34 128 C49 116, 71 93, 90 72 Z" fill="url(#bwP2-${id})"/>
+        <path d="M36 128 Q48 134 61 129 Q75 135 90 130 Q105 135 119 129 Q132 134 144 128 Q131 129 120 125 Q104 131 90 127 Q76 131 60 125 Q49 129 36 128 Z" fill="#FFFFFF" opacity="0.9"/>
+
+        <!-- Top Tier -->
+        <path d="M90 36 C103 52, 118 72, 130 84 Q118 90 105 87 Q90 93 75 87 Q62 90 50 84 C62 72, 77 52, 90 36 Z" fill="url(#bwP1-${id})"/>
+        <path d="M52 84 Q63 89 75 84 Q90 91 105 84 Q117 89 128 84 Q116 84 105 80 Q90 86 75 80 Q64 84 52 84 Z" fill="#FFFFFF" opacity="0.92"/>
+
+        <!-- Golden Honey Garland -->
+        <path d="M64 69 Q90 81 116 68" fill="none" stroke="#FFC928" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/>
+        <path d="M46 112 Q90 129 134 110" fill="none" stroke="#FFC928" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5.5"/>
+        <path d="M32 161 Q90 181 148 158" fill="none" stroke="#FFC928" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 6"/>
+
+        <!-- Ornaments & Lights -->
+        <circle class="bw-orn" cx="76" cy="70" r="4.5" fill="#E63946"/>
+        <circle class="bw-orn d2" cx="105" cy="76" r="4.2" fill="#FFC928"/>
+        <circle class="bw-orn d1" cx="90" cy="60" r="3.4" fill="#FFF8DC"/>
+
+        <circle class="bw-orn d3" cx="63" cy="111" r="5" fill="#FFC928"/>
+        <circle class="bw-orn" cx="92" cy="103" r="5.2" fill="#E63946"/>
+        <circle class="bw-orn d2" cx="118" cy="117" r="4.8" fill="#FFF8DC"/>
+        <circle class="bw-orn d1" cx="78" cy="121" r="3.6" fill="#4ADE80"/>
+        <circle class="bw-orn d3" cx="108" cy="96" r="3.2" fill="#FFC928"/>
+
+        <circle class="bw-orn d1" cx="50" cy="158" r="5.5" fill="#E63946"/>
+        <circle class="bw-orn d2" cx="80" cy="150" r="5.2" fill="#FFC928"/>
+        <circle class="bw-orn" cx="110" cy="152" r="5.4" fill="#E63946"/>
+        <circle class="bw-orn d3" cx="136" cy="161" r="5" fill="#FFC928"/>
+        <circle class="bw-orn d1" cx="65" cy="171" r="3.8" fill="#FFF8DC"/>
+        <circle class="bw-orn d2" cx="96" cy="167" r="4" fill="#4ADE80"/>
+        <circle class="bw-orn" cx="122" cy="171" r="3.6" fill="#FFF8DC"/>
+
+        <!-- Golden Star Topper -->
+        <g class="bw-star-top">
+          <polygon points="90,10 94.1,20.3 105.2,21.1 96.7,28.2 99.4,38.9 90,33 80.6,38.9 83.3,28.2 74.8,21.1 85.9,20.3"
+            fill="url(#bwStar-${id})" stroke="#B8860B" stroke-width="1"/>
+        </g>
+
+        ${gifts}
+      </svg>`;
+  }
+
+  function burstSparkles(x, y) {
+    const icons = ["✨", "⭐", "🎄", "❄️", "💛", "❤️"];
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement("span");
+      el.className = "bw-burst";
+      el.textContent = icons[i % icons.length];
+      const angle = (Math.PI * 2 * i) / 10 + (Math.random() * 0.4);
+      const dist = 46 + Math.random() * 58;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      el.style.setProperty("--dy", Math.sin(angle) * dist - 22 + "px");
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+  }
+
+  function makeInteractiveTree(container, id, withGifts) {
+    container.classList.add("bw-xmas-tree");
+    container.innerHTML = buildTreeSVG(id, withGifts);
+    container.addEventListener("click", (e) => {
+      e.stopPropagation();
+      container.classList.remove("bw-tree-bounce");
+      void container.offsetWidth;
+      container.classList.add("bw-tree-bounce");
+      burstSparkles(e.clientX, e.clientY);
+    });
+    return container;
+  }
+
+  function buildGarland() {
+    const wrap = document.createElement("div");
+    wrap.className = "bw-garland-wrap";
+    const colors = ["#FFC928", "#E63946", "#22C55E", "#FFF8DC"];
+    let bulbs = "";
+    const count = 14;
+    for (let i = 0; i < count; i++) {
+      const x = 22 + (i * (656 / (count - 1)));
+      const dip = Math.sin((i / (count - 1)) * Math.PI * 3);
+      const y = 10 + Math.abs(dip) * 6;
+      const col = colors[i % colors.length];
+      bulbs += `
+        <rect x="${(x - 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="4" height="4" rx="1" fill="#1F2937"/>
+        <ellipse class="bw-bulb" cx="${x.toFixed(1)}" cy="${(y + 5.5).toFixed(1)}" rx="3.8" ry="5.5" fill="${col}" style="color:${col};"/>`;
+    }
+    wrap.innerHTML = `
+      <svg class="bw-garland-svg" viewBox="0 0 700 30" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 6 Q116 18 233 8 T466 8 T700 6" fill="none" stroke="#14532D" stroke-width="2.6" stroke-linecap="round"/>
+        ${bulbs}
+      </svg>`;
+    return wrap;
+  }
+
+  function addSantaHat(header) {
+    const candidates = [
+      header.querySelector(".animate-bee"),
+      header.querySelector('img[alt*="بي ويل"]')?.parentElement,
+    ].filter(Boolean);
+    const badge = candidates.find((el) => el.getBoundingClientRect().width >= 48);
+    if (!badge || !badge.parentNode || badge.closest(".bw-hat-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "bw-hat-wrap";
+    ["mx-auto", "mb-2", "mb-3", "mb-4", "animate-bee"].forEach((cls) => {
+      if (badge.classList.contains(cls)) {
+        wrap.classList.add(cls);
+        badge.classList.remove(cls);
+      }
+    });
+    if (!wrap.classList.contains("mb-2") && !wrap.classList.contains("mb-3") && !wrap.classList.contains("mb-4")) {
+      wrap.style.marginBottom = getComputedStyle(badge).marginBottom;
+      badge.style.marginBottom = "0px";
+    }
+    badge.parentNode.insertBefore(wrap, badge);
+    wrap.appendChild(badge);
+
+    const hat = document.createElement("div");
+    hat.className = "bw-santa-hat";
+    hat.setAttribute("aria-hidden", "true");
+    hat.innerHTML = `
+      <svg viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 34 C12 14, 30 6, 48 16 C52 19, 55 24, 54 27 C46 21, 34 25, 34 34 Z" fill="#DC2626"/>
+        <path d="M14 33 C17 19, 28 12, 41 16" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <rect x="6" y="30" width="38" height="12" rx="6" fill="#FFFFFF"/>
+        <circle cx="54" cy="28" r="6" fill="#FFFFFF"/>
+      </svg>`;
+    wrap.appendChild(hat);
+  }
+
+  function addSnow() {
+    if (document.getElementById("bw-snow-layer")) return;
+    const layer = document.createElement("div");
+    layer.id = "bw-snow-layer";
+    layer.setAttribute("aria-hidden", "true");
+    const isMobile = window.innerWidth < 640;
+    const count = isMobile ? 14 : 24;
+    const glyphs = ["❄", "•", "✦", "•", "❄", "•"];
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement("span");
+      f.className = "bw-flake";
+      const g = glyphs[i % glyphs.length];
+      f.textContent = g;
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.fontSize = (g === "•" ? 10 + Math.random() * 6 : 11 + Math.random() * 8) + "px";
+      f.style.animationDuration = (9 + Math.random() * 10).toFixed(2) + "s";
+      f.style.animationDelay = (-Math.random() * 15).toFixed(2) + "s";
+      f.style.color = i % 3 === 0 ? "#FFE066" : "#FFFFFF";
+      layer.appendChild(f);
+    }
+    document.body.appendChild(layer);
+  }
+
+  function init() {
+    const header = document.querySelector("header");
+    if (header) {
+      header.classList.add("bw-xmas-header");
+
+      // ضمان ظهور النصوص والأزرار فوق الشجر بدون لمس العناصر الـ absolute
+      Array.from(header.children).forEach((child) => {
+        if (getComputedStyle(child).position === "static") {
+          child.style.position = "relative";
+          child.style.zIndex = "2";
+        }
+      });
+
+      // إضافة سلسلة أنوار الكريسماس فوق الهيرو مباشرة
+      header.parentNode.insertBefore(buildGarland(), header);
+
+      // شجرتين داخل الهيرو
+      const hLeft = makeInteractiveTree(document.createElement("div"), "hl", true);
+      hLeft.classList.add("bw-header-tree", "left");
+      const hRight = makeInteractiveTree(document.createElement("div"), "hr", true);
+      hRight.classList.add("bw-header-tree", "right");
+      header.appendChild(hLeft);
+      header.appendChild(hRight);
+
+      // طرطور سانتا على اللوجو (لو مش عايزه امسح السطر الجاي)
+      addSantaHat(header);
+    }
+
+    // شجرتين كبار على جانبي الموقع على شاشة الكمبيوتر
+    const sLeft = makeInteractiveTree(document.createElement("div"), "sl", true);
+    sLeft.classList.add("bw-side-tree", "left");
+    const sRight = makeInteractiveTree(document.createElement("div"), "sr", true);
+    sRight.classList.add("bw-side-tree", "right");
+    document.body.appendChild(sLeft);
+    document.body.appendChild(sRight);
+
+    // غابة صغيرة احتفالية قبل الفوتر
+    const main = document.querySelector("main") || document.body;
+    const footer = document.querySelector("footer");
+    const strip = document.createElement("section");
+    strip.className = "bw-forest-strip";
+    strip.setAttribute("aria-label", "زينة الكريسماس ورأس السنة");
+
+    const row = document.createElement("div");
+    row.className = "bw-forest-trees";
+    const t1 = makeInteractiveTree(document.createElement("div"), "f1", false);
+    t1.style.width = "64px";
+    const t2 = makeInteractiveTree(document.createElement("div"), "f2", true);
+    t2.style.width = "92px";
+    const t3 = makeInteractiveTree(document.createElement("div"), "f3", false);
+    t3.style.width = "64px";
+    row.append(t1, t2, t3);
+
+    const pill = document.createElement("div");
+    pill.className = "bw-forest-pill";
+    pill.textContent = "🎄 كل عام وأنتم بخير وسعادة مع صيدليات بي ويل 🐝💛❤️";
+    strip.append(row, pill);
+
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(strip, footer);
+    } else {
+      main.appendChild(strip);
+    }
+
+    addSnow();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- ====== نهاية إضافات الكريسماس ورأس السنة ====== -->
 </body>
 </html>
