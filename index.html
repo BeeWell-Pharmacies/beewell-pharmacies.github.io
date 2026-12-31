@@ -476,13 +476,12 @@
 
       <!-- WhatsApp -->
       <a
-        href="https://wa.me/201556265124"
-        target="_blank"
+href="https://wa.me/201556265124?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A7%D8%AA%20%D8%A8%D9%8A%20%D9%88%D9%8A%D9%84"        target="_blank"
         rel="noopener noreferrer"
         class="btn-shimmer flex items-center justify-center gap-2 rounded-2xl border border-emerald-600/20 bg-emerald-600 px-4 py-3.5 text-sm font-extrabold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-[0.97]"
       >
         <span class="text-base" aria-hidden="true">💬</span>
-        <span>واتساب: <span dir="ltr" class="inline-block">01556265124</span></span>
+<span class="text-center leading-snug">اطلب مباشرة من خلال الواتساب</span> 
       </a>
 
       <!-- Facebook Offers -->
@@ -874,6 +873,30 @@
       resultsCountEl.classList.add("count-bump");
     }
 
+const CALL_CENTER_WA = "201556265124";
+
+    function getBranchWhatsAppUrl(branch) {
+      const raw = String(branch.whatsapp || branch.phone || "").replace(/\D/g, "");
+      let waNumber = CALL_CENTER_WA;
+
+      if (/^01[0125]\d{8}$/.test(raw)) {
+        waNumber = "2" + raw;
+      } else if (/^201[0125]\d{8}$/.test(raw)) {
+        waNumber = raw;
+      } else if (/^00201[0125]\d{8}$/.test(raw)) {
+        waNumber = raw.slice(2);
+      } else if (/^1[0125]\d{8}$/.test(raw)) {
+        waNumber = "20" + raw;
+      }
+
+      const nameText = String(branch.name || "").trim();
+      const branchLabel = nameText.startsWith("فرع") ? nameText : `فرع ${nameText}`;
+      const msg = encodeURIComponent(
+        `السلام عليكم، محتاج أطلب من ${branchLabel} - صيدليات بي ويل 🐝`
+      );
+      return `https://wa.me/${waNumber}?text=${msg}`;
+    }
+
     function renderBranches() {
       const normQuery = normalizeArabic(searchQuery);
 
@@ -883,7 +906,7 @@
         if (!normQuery) return true;
 
         const haystack = normalizeArabic(
-          `${branch.name} ${branch.region} ${branch.address} ${branch.phone}`
+          `${branch.name} ${branch.region} ${branch.address} ${branch.phone} ${branch.whatsapp || ""}`
         );
         return haystack.includes(normQuery);
       });
@@ -965,6 +988,17 @@
               <span aria-hidden="true">📞</span>
               <span>اتصال</span>
             </a>
+            <a
+              href="${getBranchWhatsAppUrl(branch)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-shimmer col-span-2 flex items-center justify-center gap-2 rounded-2xl border border-emerald-600/20 bg-emerald-600 px-3 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.97]"
+            >
+              <svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.79 14.07c-.24.67-1.4 1.28-1.93 1.36-.49.07-1.12.1-1.81-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/>
+              </svg>
+              <span>واتساب الفرع</span>
+            </a>
           </div>
         `;
 
@@ -980,7 +1014,6 @@
         }
       });
     }
-
     searchInputEl.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       clearSearchBtnEl.classList.toggle("hidden", searchQuery.length === 0);
