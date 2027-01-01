@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صيدليات بي ويل | دليل الفروع 2027</title>
+  <title>صيدليات بي ويل</title>
 
   <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2193,11 +2193,12 @@ const CALL_CENTER_WA = "201556265124";
     overflow: hidden;
     direction: rtl;
     font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    background:
-      radial-gradient(circle at 50% 35%, rgba(255, 201, 40, 0.20) 0%, rgba(22, 101, 52, 0.14) 36%, rgba(20, 16, 8, 0.96) 72%, #0D0A04 100%);
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+background-color: #0D0A04;
+background-image:
+  radial-gradient(circle at 50% 35%, rgba(255, 201, 40, 0.22) 0%, rgba(22, 101, 52, 0.16) 36%, rgba(13, 10, 4, 0.96) 72%, #0D0A04 100%);
+opacity: 1;
+visibility: visible;
+transition: opacity 0.45s ease, visibility 0.45s ease;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     min-height: 100vh;
@@ -2220,11 +2221,12 @@ const CALL_CENTER_WA = "201556265124";
     visibility: hidden;
     pointer-events: none;
   }
+
   #bw-splash-overlay.bw-splash-leaving .bw-splash-content {
     transform: scale(1.06) translateY(-10px);
     opacity: 0;
-  }
-
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }  
   #bw-splash-canvas {
     position: absolute;
     inset: 0;
