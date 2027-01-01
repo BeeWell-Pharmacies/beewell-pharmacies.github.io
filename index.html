@@ -1950,35 +1950,127 @@ const CALL_CENTER_WA = "201556265124";
     0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 40, 0.45); }
     50% { box-shadow: 0 0 0 9px rgba(255, 201, 40, 0); }
   }
+
+  #bw-welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(20, 17, 9, 0.86);
+    backdrop-filter: blur(8px);
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+  #bw-welcome-overlay.is-visible { display: flex; }
+  #bw-welcome-overlay.is-hiding { opacity: 0; pointer-events: none; }
+  .bw-welcome-card {
+    width: 100%;
+    max-width: 340px;
+    border-radius: 28px;
+    border: 2px solid #FFC928;
+    background: linear-gradient(180deg, #FFF7D6 0%, #FFFFFF 100%);
+    padding: 28px 22px 22px;
+    text-align: center;
+    color: #1F1A0E;
+    font-family: 'Cairo', system-ui, sans-serif;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+  }
+  .bw-welcome-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(270deg, #FFC928, #F5B800);
+    color: #1F1A0E;
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -8px rgba(245, 184, 0, 0.75);
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .bw-welcome-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .bw-welcome-btn:active { transform: scale(0.97); }
+  .bw-welcome-skip {
+    margin-top: 10px;
+    border: 0;
+    background: transparent;
+    color: #6B5D3A;
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
 </style>
 
 <!-- غيّر music.mp3 لاسم الملف وامتداده اللي رفعته بالحرف -->
-<audio id="bw-bg-audio" src="music.mp3" loop preload="auto" playsinline></audio>
+<audio id="bw-bg-audio" src="music.mp3" autoplay loop preload="auto" playsinline></audio>
+
 <button id="bw-sound-btn" type="button" aria-label="تشغيل أو إيقاف الصوت" aria-pressed="false">
   <span id="bw-sound-icon" aria-hidden="true">🔇</span>
   <span id="bw-sound-label">شغّل الصوت</span>
 </button>
+
+<div id="bw-welcome-overlay" role="dialog" aria-modal="true" aria-label="ترحيب صيدليات بي ويل">
+  <div class="bw-welcome-card">
+    <div style="font-size:44px;line-height:1;margin-bottom:8px;">🐝🎉</div>
+    <h2 style="font-size:20px;font-weight:900;margin:0 0 6px;">أهلاً بيك في صيدليات بي ويل</h2>
+    <p style="font-size:13px;font-weight:700;color:#5C4E2C;margin:0;">سنة 2027 سعيدة مليانة صحة وخير 💛</p>
+    <button id="bw-enter-with-sound" class="bw-welcome-btn" type="button">
+      ادخل وشغّل الصوت 🔊
+    </button>
+    <button id="bw-enter-muted" class="bw-welcome-skip" type="button">
+      الدخول بدون صوت
+    </button>
+  </div>
+</div>
 
 <script>
 (function () {
   if (window.__bwSoundLoaded) return;
   window.__bwSoundLoaded = true;
 
+  // خليها false لو مش عايز شاشة الترحيب (هيجرّب يشتغل مع أول لمسة أو ضغطة)
+  const SHOW_WELCOME_SCREEN = true;
+
   const audio = document.getElementById("bw-bg-audio");
   const btn = document.getElementById("bw-sound-btn");
   const icon = document.getElementById("bw-sound-icon");
   const label = document.getElementById("bw-sound-label");
+  const overlay = document.getElementById("bw-welcome-overlay");
+  const enterSoundBtn = document.getElementById("bw-enter-with-sound");
+  const enterMutedBtn = document.getElementById("bw-enter-muted");
   if (!audio || !btn) return;
 
-  audio.volume = 0.40; // مستوى صوت هادي ومناسب (من 0.0 لـ 1.0)
+  audio.volume = 0.40;
   let userMuted = false;
   let fallbackActive = false;
+  let fileMissing = false;
 
   function updateUI(isPlaying) {
+    if (fileMissing) {
+      btn.classList.remove("is-playing");
+      icon.textContent = "⚠️";
+      label.textContent = "ملف الصوت ناقص";
+      return;
+    }
     btn.classList.toggle("is-playing", isPlaying);
     btn.setAttribute("aria-pressed", String(isPlaying));
     icon.textContent = isPlaying ? "🔊" : "🔇";
     label.textContent = isPlaying ? "إيقاف الصوت" : "شغّل الصوت";
+  }
+
+  function hideOverlay() {
+    if (!overlay || !overlay.classList.contains("is-visible")) return;
+    overlay.classList.add("is-hiding");
+    setTimeout(() => {
+      overlay.classList.remove("is-visible", "is-hiding");
+    }, 320);
   }
 
   function removeFallback() {
@@ -1986,33 +2078,80 @@ const CALL_CENTER_WA = "201556265124";
     fallbackActive = false;
     document.removeEventListener("click", onFirstGesture);
     document.removeEventListener("touchend", onFirstGesture);
+    document.removeEventListener("keydown", onFirstGesture);
   }
 
   function onFirstGesture(e) {
-    if (userMuted) {
+    if (userMuted || fileMissing) {
       removeFallback();
       return;
     }
-    if (e.target && e.target.closest("#bw-sound-btn")) return;
-    removeFallback();
-    audio.play().catch(() => {});
+    if (e.target && (e.target.closest("#bw-sound-btn") || e.target.closest("#bw-welcome-overlay"))) return;
+    audio.play()
+      .then(() => {
+        removeFallback();
+        hideOverlay();
+      })
+      .catch(() => {});
   }
 
   function enableFallback() {
-    if (fallbackActive || userMuted) return;
+    if (fallbackActive || userMuted || fileMissing) return;
     fallbackActive = true;
     document.addEventListener("click", onFirstGesture);
     document.addEventListener("touchend", onFirstGesture, { passive: true });
+    document.addEventListener("keydown", onFirstGesture);
+  }
+
+  function tryAutoPlay(allowOverlay) {
+    if (userMuted || fileMissing || !audio.paused) return;
+    const p = audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        removeFallback();
+        hideOverlay();
+      }).catch(() => {
+        if (allowOverlay && SHOW_WELCOME_SCREEN && overlay && !fileMissing) {
+          overlay.classList.add("is-visible");
+        }
+        enableFallback();
+      });
+    }
   }
 
   audio.addEventListener("play", () => {
     removeFallback();
+    hideOverlay();
     updateUI(true);
   });
   audio.addEventListener("pause", () => updateUI(false));
+  audio.addEventListener("error", () => {
+    fileMissing = true;
+    hideOverlay();
+    removeFallback();
+    updateUI(false);
+  });
+
+  if (enterSoundBtn) {
+    enterSoundBtn.addEventListener("click", () => {
+      userMuted = false;
+      audio.play().catch(() => updateUI(false));
+      hideOverlay();
+    });
+  }
+
+  if (enterMutedBtn) {
+    enterMutedBtn.addEventListener("click", () => {
+      userMuted = true;
+      removeFallback();
+      hideOverlay();
+      updateUI(false);
+    });
+  }
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (fileMissing) return;
     if (audio.paused) {
       userMuted = false;
       audio.play().catch(() => updateUI(false));
@@ -2023,26 +2162,596 @@ const CALL_CENTER_WA = "201556265124";
     }
   });
 
-  // يشتغل كمان لو العميل ضغط على "احتفل بـ 2027"
   document.addEventListener("click", (e) => {
     const celebBtn = e.target && e.target.closest("button");
-    if (celebBtn && celebBtn.textContent.includes("احتفل") && audio.paused && !userMuted) {
+    if (celebBtn && celebBtn.textContent.includes("احتفل") && audio.paused && !userMuted && !fileMissing) {
       audio.play().catch(() => {});
     }
   });
 
-  // محاولة التشغيل التلقائي فور الفتح، ولو المتصفح منعه يبدأ مع أول لمسة
-  window.addEventListener("load", () => {
-    audio.play().catch(() => enableFallback());
-  });
+  tryAutoPlay(true);
+  window.addEventListener("load", () => tryAutoPlay(false));
 
-  // إيقاف الصوت تلقائي لو العميل فتح تطبيق تاني زي واتساب أو اتصال
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && !audio.paused) audio.pause();
   });
 })();
 </script>
 <!-- ====== نهاية زر وتشغيل الصوت الاحتفالي ====== -->
+
+  <!-- ====== بداية شاشة الترحيب الاحتفالية (صيدليات بي ويل) ====== -->
+<style id="bw-splash-style">
+  #bw-splash-overlay {
+    --bw-splash-dur: 3400ms;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+    direction: rtl;
+    font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255, 201, 40, 0.20) 0%, rgba(22, 101, 52, 0.14) 36%, rgba(20, 16, 8, 0.96) 72%, #0D0A04 100%);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* نقشة خلية نحل شفافة جداً في الخلفية */
+  #bw-splash-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.18;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23FFC928' fill-opacity='0.35'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0-2.3L54 48.8V17.2L28 2.3 2 17.2v31.6L28 63.7zM0 98V82l28-16 28 16v16h-2V83.2L28 68.3 2 83.2V98H0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* حالة الاختفاء اللطيف */
+  #bw-splash-overlay.bw-splash-leaving {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #bw-splash-overlay.bw-splash-leaving .bw-splash-content {
+    transform: scale(1.06) translateY(-10px);
+    opacity: 0;
+  }
+
+  #bw-splash-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* كرات نور خفيفة عائمة */
+  .bw-splash-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    pointer-events: none;
+    opacity: 0.42;
+    animation: bwOrbFloat 6s ease-in-out infinite alternate;
+  }
+  .bw-splash-orb.o1 {
+    width: 220px;
+    height: 220px;
+    top: -40px;
+    right: -40px;
+    background: #F5B800;
+  }
+  .bw-splash-orb.o2 {
+    width: 240px;
+    height: 240px;
+    bottom: -60px;
+    left: -50px;
+    background: #166534;
+    animation-delay: 1.5s;
+  }
+  @keyframes bwOrbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-18px, 16px) scale(1.12); }
+  }
+
+  /* المحتوى الرئيسي */
+  .bw-splash-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+  }
+
+  /* الشريط العلوي الصغير */
+  .bw-splash-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 201, 40, 0.55);
+    background: rgba(255, 201, 40, 0.12);
+    color: #FFF3B0;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 22px;
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(-14px);
+    animation: bwFadeDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  }
+
+  /* اللوجو والهالة والحلقات الذهبية */
+  .bw-splash-logo-stage {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    opacity: 0;
+    transform: scale(0.6);
+    animation: bwLogoPop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s forwards;
+  }
+  .bw-splash-glow {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 201, 40, 0.55) 0%, rgba(255, 201, 40, 0) 70%);
+    animation: bwHaloPulse 2.2s ease-in-out infinite;
+  }
+  .bw-splash-ring-outer {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 221, 102, 0.75);
+    animation: bwSpinSlow 9s linear infinite;
+  }
+  .bw-splash-ring-inner {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #FFC928, #FFFFFF, #16A34A, #F5B800, #FFC928);
+    animation: bwSpinSlow 5s linear infinite reverse;
+    padding: 3px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .bw-splash-logo {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    border: 3px solid #FFF7D6;
+    background: radial-gradient(circle at 30% 30%, #FFF7D6 0%, #FFC928 70%, #D49A00 100%);
+    box-shadow: 0 12px 32px rgba(245, 184, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bw-splash-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+  .bw-splash-fallback {
+    font-size: 52px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* عنوان صيدليات بي ويل بلمعة ذهبية */
+  .bw-splash-title {
+    margin: 0;
+    font-size: clamp(2rem, 8vw, 3rem);
+    font-weight: 900;
+    line-height: 1.55;
+    padding: 0.04em 0.1em 0.22em;
+    background: linear-gradient(110deg, #FFD85C 0%, #FFF8D6 35%, #F5B800 60%, #FFE680 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 20px rgba(245, 184, 0, 0.28));
+    opacity: 0;
+    transform: translateY(18px);
+    animation:
+      bwFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards,
+      bwGoldSweep 3s linear infinite;
+  }
+
+  /* عبارة ترحب بكم */
+  .bw-splash-sub {
+    margin: -4px 0 0;
+    font-size: clamp(1.2rem, 4.8vw, 1.6rem);
+    font-weight: 800;
+    color: #FFFDF5;
+    line-height: 1.5;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: bwFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.68s forwards;
+  }
+
+  /* خط فاصل ذهبي يتمدد من النص */
+  .bw-splash-divider {
+    width: 0;
+    height: 3px;
+    margin: 14px auto 12px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #FFC928, #FFFFFF, #FFC928, transparent);
+    animation: bwExpandLine 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.85s forwards;
+  }
+
+  .bw-splash-note {
+    margin: 0 0 20px;
+    font-size: clamp(0.88rem, 3.4vw, 1rem);
+    font-weight: 600;
+    color: rgba(255, 247, 214, 0.88);
+    line-height: 1.6;
+    opacity: 0;
+    animation: bwFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.96s forwards;
+  }
+
+  /* شريط التقدم الذهبي */
+  .bw-splash-progress-wrap {
+    width: 170px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 247, 214, 0.16);
+    overflow: hidden;
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    animation: bwSimpleFade 0.4s ease 0.5s forwards;
+  }
+  .bw-splash-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #F5B800, #FFF3B0, #FFC928);
+    box-shadow: 0 0 10px rgba(255, 201, 40, 0.85);
+    animation: bwProgressFill var(--bw-splash-dur) linear forwards;
+  }
+
+  /* زر تخطي صغير فوق */
+  .bw-splash-skip {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 247, 214, 0.28);
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 247, 214, 0.9);
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .bw-splash-skip:hover {
+    background: rgba(255, 201, 40, 0.22);
+    transform: scale(1.04);
+  }
+
+  /* حركات CSS */
+  @keyframes bwFadeDown {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bwFadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bwSimpleFade {
+    to { opacity: 1; }
+  }
+  @keyframes bwLogoPop {
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes bwExpandLine {
+    to { width: 136px; }
+  }
+  @keyframes bwProgressFill {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+  @keyframes bwSpinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes bwHaloPulse {
+    0%, 100% { transform: scale(0.94); opacity: 0.5; }
+    50% { transform: scale(1.12); opacity: 0.9; }
+  }
+  @keyframes bwGoldSweep {
+    0% { background-position: 0% center; }
+    100% { background-position: 220% center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bw-splash-orb, .bw-splash-ring-outer, .bw-splash-ring-inner, .bw-splash-glow, .bw-splash-title {
+      animation: none !important;
+    }
+    .bw-splash-pill, .bw-splash-logo-stage, .bw-splash-title, .bw-splash-sub, .bw-splash-note, .bw-splash-progress-wrap {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .bw-splash-divider { width: 136px; }
+  }
+</style>
+
+<div id="bw-splash-overlay" role="dialog" aria-label="ترحيب صيدليات بي ويل">
+  <div class="bw-splash-orb o1" aria-hidden="true"></div>
+  <div class="bw-splash-orb o2" aria-hidden="true"></div>
+  <canvas id="bw-splash-canvas" aria-hidden="true"></canvas>
+
+  <button type="button" id="bw-splash-skip" class="bw-splash-skip" aria-label="تخطي الترحيب">
+    <span>تخطي</span>
+    <span aria-hidden="true">✕</span>
+  </button>
+
+  <div class="bw-splash-content">
+    <div class="bw-splash-pill">
+      <span aria-hidden="true">✨</span>
+      <span>عام 2027 سعيد • كل عام وأنتم بخير</span>
+      <span aria-hidden="true">🎉</span>
+    </div>
+
+    <div class="bw-splash-logo-stage">
+      <div class="bw-splash-glow" aria-hidden="true"></div>
+      <div class="bw-splash-ring-outer" aria-hidden="true"></div>
+      <div class="bw-splash-ring-inner" aria-hidden="true"></div>
+      <div class="bw-splash-logo">
+        <img
+          src="logo.png"
+          alt="صيدليات بي ويل"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <span class="bw-splash-fallback" aria-hidden="true">🐝</span>
+      </div>
+    </div>
+
+    <h1 class="bw-splash-title">صيدليات بي ويل</h1>
+    <p class="bw-splash-sub">ترحب بكم 💛❤️</p>
+    <div class="bw-splash-divider" aria-hidden="true"></div>
+    <p class="bw-splash-note">صحتكم وراحتكم أولويتنا • في خدمتكم 24 ساعة ✨</p>
+
+    <div class="bw-splash-progress-wrap" aria-hidden="true">
+      <div class="bw-splash-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__bwSplashLoaded) return;
+  window.__bwSplashLoaded = true;
+
+  // ====== إعدادات سهلة التعديل ======
+  const DISPLAY_MS = 3400;            // مدة بقاء شاشة الترحيب بالملي ثانية (3400 = 3.4 ثانية)
+  const SHOW_EVERY_TIME = true;       // true = تظهر كل مرة الموقع يفتح | false = مرة واحدة لكل جلسة تصفح
+  const TRY_START_SOUND_ON_TAP = true;// لو الزائر ضغط للتخطي، يحاول يشغّل الصوت لو موجود ومقفول
+  // ==================================
+
+  const overlay = document.getElementById("bw-splash-overlay");
+  const canvas = document.getElementById("bw-splash-canvas");
+  const skipBtn = document.getElementById("bw-splash-skip");
+  if (!overlay) return;
+
+  if (!SHOW_EVERY_TIME) {
+    try {
+      if (sessionStorage.getItem("bw_splash_seen_v1") === "1") {
+        overlay.remove();
+        return;
+      }
+      sessionStorage.setItem("bw_splash_seen_v1", "1");
+    } catch (_) {}
+  }
+
+  overlay.style.setProperty("--bw-splash-dur", DISPLAY_MS + "ms");
+
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+
+  let closed = false;
+  let rafId = null;
+  let timerId = null;
+  const burstTimers = [];
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- مؤثرات الألعاب النارية والذرات الذهبية على Canvas ----
+  let ctx = null;
+  let w = 0;
+  let h = 0;
+  const sparks = [];
+  const motes = [];
+  const palette = ["#FFC928", "#FFF3B0", "#FFB703", "#FFFFFF", "#22C55E", "#FB7185"];
+
+  function resizeCanvas() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnMotes() {
+    const count = window.innerWidth < 640 ? 26 : 46;
+    for (let i = 0; i < count; i++) {
+      motes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.6,
+        vy: -0.25 - Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.35,
+        a: 0.25 + Math.random() * 0.6,
+        tw: Math.random() * Math.PI * 2,
+        c: i % 4 === 0 ? "#FFF8DC" : "#FFC928",
+      });
+    }
+  }
+
+  function spawnBurst(cx, cy, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const speed = 1.8 + Math.random() * 3.8;
+      sparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.012,
+        r: 1.6 + Math.random() * 2.2,
+        c: palette[Math.floor(Math.random() * palette.length)],
+      });
+    }
+  }
+
+  function drawFrame() {
+    if (closed || !ctx) return;
+    ctx.clearRect(0, 0, w, h);
+
+    // ذرات ذهبية صاعدة بهدوء
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.tw += 0.04;
+      if (m.y < -10) {
+        m.y = h + 10;
+        m.x = Math.random() * w;
+      }
+      const alpha = m.a * (0.6 + 0.4 * Math.sin(m.tw));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = m.c;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // شرارات الألعاب النارية الناعمة
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= 0.96;
+      s.vy = s.vy * 0.96 + 0.045;
+      s.life -= s.decay;
+      if (s.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.fillStyle = s.c;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = s.c;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r * (0.5 + 0.5 * s.life), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
+  if (canvas && !reducedMotion) {
+    ctx = canvas.getContext("2d");
+    if (ctx) {
+      resizeCanvas();
+      spawnMotes();
+      window.addEventListener("resize", resizeCanvas);
+
+      // إطلاق مفرقعات ذهبية متفرقة حوالين اللوجو والعنوان
+      const schedule = [
+        { t: 160,  x: 0.22, y: 0.26, n: 24 },
+        { t: 700,  x: 0.80, y: 0.22, n: 26 },
+        { t: 1450, x: 0.16, y: 0.72, n: 22 },
+        { t: 2100, x: 0.84, y: 0.68, n: 26 },
+        { t: 2650, x: 0.50, y: 0.18, n: 28 },
+      ];
+      schedule.forEach((b) => {
+        burstTimers.push(setTimeout(() => {
+          if (!closed) spawnBurst(w * b.x, h * b.y, b.n);
+        }, b.t));
+      });
+
+      rafId = requestAnimationFrame(drawFrame);
+    }
+  }
+
+  function closeSplash(fromUserTap) {
+    if (closed) return;
+    closed = true;
+
+    clearTimeout(timerId);
+    burstTimers.forEach((id) => clearTimeout(id));
+    window.removeEventListener("resize", resizeCanvas);
+
+    if (fromUserTap && TRY_START_SOUND_ON_TAP) {
+      const bgAudio = document.getElementById("bw-bg-audio");
+      if (bgAudio && bgAudio.paused) {
+        bgAudio.play().catch(() => {});
+      }
+    }
+
+    document.body.style.overflow = prevOverflow;
+    overlay.classList.add("bw-splash-leaving");
+
+    setTimeout(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      overlay.remove();
+    }, 900);
+  }
+
+  overlay.addEventListener("click", (e) => {
+    // شرارة لطيفة مكان الضغطة قبل الاختفاء
+    if (!reducedMotion && ctx && e.clientX && e.clientY) {
+      spawnBurst(e.clientX, e.clientY, 16);
+    }
+    closeSplash(true);
+  });
+
+  if (skipBtn) {
+    skipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeSplash(true);
+    });
+  }
+
+  // الاختفاء التلقائي بعد المدة المحددة
+  timerId = setTimeout(() => closeSplash(false), DISPLAY_MS);
+})();
+</script>
+<!-- ====== نهاية شاشة الترحيب الاحتفالية ====== -->
   
 </body>
 </html>
