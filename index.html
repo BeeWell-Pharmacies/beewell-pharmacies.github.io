@@ -2198,8 +2198,7 @@ background-image:
   radial-gradient(circle at 50% 35%, rgba(255, 201, 40, 0.22) 0%, rgba(22, 101, 52, 0.16) 36%, rgba(13, 10, 4, 0.96) 72%, #0D0A04 100%);
 opacity: 1;
 visibility: visible;
-transition: opacity 0.45s ease, visibility 0.45s ease;
-    cursor: pointer;
+transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 1.4s;    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     min-height: 100vh;
     min-height: 100dvh;
@@ -2225,8 +2224,7 @@ transition: opacity 0.45s ease, visibility 0.45s ease;
   #bw-splash-overlay.bw-splash-leaving .bw-splash-content {
     transform: scale(1.06) translateY(-10px);
     opacity: 0;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-  }  
+transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;  }  
   #bw-splash-canvas {
     position: absolute;
     inset: 0;
@@ -2731,7 +2729,7 @@ transition: opacity 0.45s ease, visibility 0.45s ease;
     setTimeout(() => {
       if (rafId) cancelAnimationFrame(rafId);
       overlay.remove();
-    }, 900);
+    }, 1600);
   }
 
   overlay.addEventListener("click", (e) => {
