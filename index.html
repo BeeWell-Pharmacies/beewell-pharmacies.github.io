@@ -1916,5 +1916,133 @@ const CALL_CENTER_WA = "201556265124";
 })();
 </script>
 <!-- ====== نهاية إضافات الكريسماس ورأس السنة ====== -->
+
+  <!-- ====== بداية زر وتشغيل الصوت الاحتفالي ====== -->
+<style id="bw-sound-style">
+  #bw-sound-btn {
+    position: fixed;
+    top: 52px;
+    left: 14px;
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    border: 2px solid #FFC928;
+    background: rgba(31, 26, 14, 0.92);
+    color: #FFF7D6;
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  #bw-sound-btn:hover { transform: scale(1.05); }
+  #bw-sound-btn.is-playing {
+    background: #166534;
+    border-color: #FFC928;
+    animation: bwSoundPulse 2s ease-in-out infinite;
+  }
+  @keyframes bwSoundPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 40, 0.45); }
+    50% { box-shadow: 0 0 0 9px rgba(255, 201, 40, 0); }
+  }
+</style>
+
+<!-- غيّر music.mp3 لاسم الملف وامتداده اللي رفعته بالحرف -->
+<audio id="bw-bg-audio" src="music.mp3" loop preload="auto" playsinline></audio>
+<button id="bw-sound-btn" type="button" aria-label="تشغيل أو إيقاف الصوت" aria-pressed="false">
+  <span id="bw-sound-icon" aria-hidden="true">🔇</span>
+  <span id="bw-sound-label">شغّل الصوت</span>
+</button>
+
+<script>
+(function () {
+  if (window.__bwSoundLoaded) return;
+  window.__bwSoundLoaded = true;
+
+  const audio = document.getElementById("bw-bg-audio");
+  const btn = document.getElementById("bw-sound-btn");
+  const icon = document.getElementById("bw-sound-icon");
+  const label = document.getElementById("bw-sound-label");
+  if (!audio || !btn) return;
+
+  audio.volume = 0.40; // مستوى صوت هادي ومناسب (من 0.0 لـ 1.0)
+  let userMuted = false;
+  let fallbackActive = false;
+
+  function updateUI(isPlaying) {
+    btn.classList.toggle("is-playing", isPlaying);
+    btn.setAttribute("aria-pressed", String(isPlaying));
+    icon.textContent = isPlaying ? "🔊" : "🔇";
+    label.textContent = isPlaying ? "إيقاف الصوت" : "شغّل الصوت";
+  }
+
+  function removeFallback() {
+    if (!fallbackActive) return;
+    fallbackActive = false;
+    document.removeEventListener("click", onFirstGesture);
+    document.removeEventListener("touchend", onFirstGesture);
+  }
+
+  function onFirstGesture(e) {
+    if (userMuted) {
+      removeFallback();
+      return;
+    }
+    if (e.target && e.target.closest("#bw-sound-btn")) return;
+    removeFallback();
+    audio.play().catch(() => {});
+  }
+
+  function enableFallback() {
+    if (fallbackActive || userMuted) return;
+    fallbackActive = true;
+    document.addEventListener("click", onFirstGesture);
+    document.addEventListener("touchend", onFirstGesture, { passive: true });
+  }
+
+  audio.addEventListener("play", () => {
+    removeFallback();
+    updateUI(true);
+  });
+  audio.addEventListener("pause", () => updateUI(false));
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (audio.paused) {
+      userMuted = false;
+      audio.play().catch(() => updateUI(false));
+    } else {
+      userMuted = true;
+      removeFallback();
+      audio.pause();
+    }
+  });
+
+  // يشتغل كمان لو العميل ضغط على "احتفل بـ 2027"
+  document.addEventListener("click", (e) => {
+    const celebBtn = e.target && e.target.closest("button");
+    if (celebBtn && celebBtn.textContent.includes("احتفل") && audio.paused && !userMuted) {
+      audio.play().catch(() => {});
+    }
+  });
+
+  // محاولة التشغيل التلقائي فور الفتح، ولو المتصفح منعه يبدأ مع أول لمسة
+  window.addEventListener("load", () => {
+    audio.play().catch(() => enableFallback());
+  });
+
+  // إيقاف الصوت تلقائي لو العميل فتح تطبيق تاني زي واتساب أو اتصال
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !audio.paused) audio.pause();
+  });
+})();
+</script>
+<!-- ====== نهاية زر وتشغيل الصوت الاحتفالي ====== -->
+  
 </body>
 </html>
